@@ -1,5 +1,5 @@
 [tools]
-"aqua:anomalyco/opencode" = "2.4.6"
+opencode = "2.1.4"
 
 [env]
 CODEX_HOME = "{{ env.XDG_STATE_HOME }}/codex"

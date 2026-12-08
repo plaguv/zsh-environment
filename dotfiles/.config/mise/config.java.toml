@@ -1,8 +1,8 @@
 [tools]
 java = "temurin-27"
-maven = "3.10"
-gradle = "9.9"
-quarkus = "4.0.1"
+maven = "3.10.2"
+gradle = "9.9.3"
+quarkus = "3.40.2"
 
 [env]
 GRADLE_USER_HOME = "{{ env.XDG_DATA_HOME }}/gradle"
