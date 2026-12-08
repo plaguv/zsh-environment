@@ -6,7 +6,6 @@ k3d = "5.9"
 
 [env]
 KUBECONFIG = "{{ env.XDG_CONFIG_HOME }}/kube/config"
-KUBERC = "{{ env.XDG_CONFIG_HOME }}/kube/kuberc"
 
 [shell_alias]
 kubectl = "kubectlw"

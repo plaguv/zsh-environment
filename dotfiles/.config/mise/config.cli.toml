@@ -1,6 +1,5 @@
 [tools]
 starship = "1.27"
-neovim = "0.12"
 ripgrep = "15.2"
 fd = "10.5"
 bat = "0.26"
