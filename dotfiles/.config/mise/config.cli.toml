@@ -1,10 +1,12 @@
 [tools]
-starship = "1.27"
-ripgrep = "15.2"
-fd = "10.5"
 bat = "0.26"
 eza = "0.23"
+fastfetch = "2.72"
+fd = "10.5"
+fzf = "0.75"
 jq = "1.8"
+ripgrep = "15.2"
+starship = "1.27"
 
 [env]
 STARSHIP_CONFIG = "{{ env.XDG_CONFIG_HOME }}/starship/starship.toml"
