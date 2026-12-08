@@ -5,7 +5,7 @@ return {
 		"neovim/nvim-lspconfig",
 	},
 	opts = {
-		ensure_installed = { "pyrefly", "gopls", "rust_analyzer", "jdtls" },
+		ensure_installed = { "ty", "gopls", "rust_analyzer", "jdtls" },
 		automatic_enable = true,
 	},
 }
