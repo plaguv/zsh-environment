@@ -10,6 +10,7 @@ export XDG_OPT_HOME="${XDG_OPT_HOME:-$HOME/.local/opt}"
 
 # System
 export LESSHISTFILE="$XDG_STATE_HOME/less"
+export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
 # Keep user-installed executables discoverable
 typeset -U path
