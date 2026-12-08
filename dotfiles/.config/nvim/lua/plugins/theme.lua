@@ -1,9 +1,10 @@
 return {
-	"AlexvZyl/nordic.nvim",
-	lazy = false,
-	priority = 1000,
-	config = function()
-		require("nordic").setup({})
-		vim.cmd.colorscheme("nordic")
-	end,
+    "nickkadutskyi/jb.nvim",
+    lazy = false,
+    priority = 1000,
+    opts = {},
+    config = function()
+        -- require("jb").setup({transparent = true})
+        vim.cmd("colorscheme jb")
+    end,
 }
