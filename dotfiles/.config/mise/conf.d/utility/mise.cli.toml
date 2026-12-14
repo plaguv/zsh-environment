@@ -1,3 +1,15 @@
+[bootstrap.packages]
+"apt:zsh" = { os = "linux" }
+"brew:zsh" = { os = "macos/arm64" }
+
+[bootstrap.hooks]
+# The native brew formula manager does not support Intel Macs.
+post-packages = """
+{%- if os() == "macos" and arch() == "x64" -%}
+HOMEBREW_NO_INSTALL_UPGRADE=1 brew install zsh
+{%- endif -%}
+"""
+
 [tools]
 bat = "0.27.0"
 eza = "0.23.5"

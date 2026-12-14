@@ -12,12 +12,12 @@ This guide uses the GitHub repository [`plaguv/zsh-environment`](https://github.
 Clone the repository and run the installer from its directory:
 
 ```sh
-  && ./install.sh
+./install.sh
 ```
 
-The installer detects the operating system and installs base packages from [`manifests/Brewfile`](../manifests/Brewfile) or [`manifests/apt-packages.txt`](../manifests/apt-packages.txt). It then trusts this repository's mise config, deploys the files under [`dotfiles/`](../dotfiles/) into your home directory, and runs `mise bootstrap --only packages,services,tools` for the selected modules.
+The installer detects the operating system and installs mise if needed. It trusts the checkout, deploys [`dotfiles/`](../dotfiles/) into your home directory, then runs `mise -C "$HOME" bootstrap` to install the selected modules' packages and runtimes and set up SSH. Zsh need not be installed beforehand. With Podman selected on Linux, run from a systemd user session with `XDG_RUNTIME_DIR` set.
 
-Before deploying dotfiles, the installer sets up two independent Ed25519 key pairs in `~/.ssh`: `id_ed25519_auth` for authentication and `id_ed25519_sign` for signing. It leaves complete pairs untouched and restores a missing `.pub` file from its existing private key, prompting for that key's passphrase if needed. If a private key is missing, the installer prompts for a passphrase for the new pair and replaces any leftover `.pub` file with the matching public key.
+Bootstrap runs `ssh:setup` to create two independent Ed25519 key pairs in `~/.ssh`: `id_ed25519_auth` for authentication and `id_ed25519_sign` for signing. It leaves complete pairs untouched and can recover a missing `.pub` file from its private key, prompting for the passphrase if needed. If only a `.pub` file remains, restore its private key or move the orphaned file before retrying. The initial deploy seeds `~/.ssh/config` only if it is missing.
 
 Register each public key with your Git hosting service for its respective purpose. If a key pair was regenerated, register the new public key. The deployed SSH config selects `~/.ssh/id_ed25519_auth`, and Git's `user.signingKey` points to `~/.ssh/id_ed25519_sign.pub`. The installer does not load keys into an SSH agent.
 
@@ -29,39 +29,38 @@ The installer does not change your login shell. Once setup finishes, start a Zsh
 
 ## Apply the configuration manually
 
-If mise and the required packages are already installed, clone the repository and run:
+On an existing installation, back up local edits and move superseded module files
+(especially `config.podman.toml`) outside the active mise config directory first.
+A directory copy does not remove them. If mise is already installed, run:
 
 ```sh
 git clone https://github.com/plaguv/zsh-environment.git
 cd zsh-environment
 mise trust mise.toml
 mise dot diff
-mise dot apply
-mise install
+(umask 077; mise dot apply)
+mise -C "$HOME" bootstrap --dry-run
+mise -C "$HOME" bootstrap
 ```
-
-This direct setup deploys the dotfiles and installs the runtimes, but it does not install the system packages listed in `manifests/`.
 
 ## Shared configuration and machine modules
 
-`~/.config/mise/config.toml` contains the CLI tools shared by every machine and
-is the place for shared `[settings]`, `[env]`, and `[tools]` values. Optional tool
-groups are deployed alongside it as `config.<module>.toml`: `ai`, `go`, `java`,
-`cli`, `node`, `python`, `rust`, `podman`, and `kubernetes`. Their versions and environment
-variables load together only when the module is selected.
+`~/.config/mise/config.toml` holds shared settings and the bootstrap task.
+Packages, tool versions, and environment variables live in
+`conf.d/<category>/mise.<module>.toml` and load only when their module is selected.
 
-`miserc.toml` selects `ai` and `cli` by default.
-Before running `mise install`, edit `~/.config/mise/miserc.toml` on each machine
-to select just the modules it needs. For example, a Mac:
+The shared [`miserc.toml`](../dotfiles/.config/mise/miserc.toml) lists the defaults.
+Before running bootstrap, edit the checkout's `miserc.toml` and redeploy to
+change the selection. For example, a Mac:
 
 ```toml
-env = ["ai", "node", "python"]
+env = ["system", "cli", "ai", "node", "python"]
 ```
 
 A Debian workstation can instead select:
 
 ```toml
-env = ["ai", "cli", "go", "java", "node", "python", "rust", "podman", "kubernetes"]
+env = ["system", "ai", "cli", "go", "java", "node", "python", "rust", "podman", "k8s"]
 ```
 
 `env = []` selects only the base config. The deployed `miserc.toml` is a copy:
@@ -85,7 +84,8 @@ source directory are ignored by Git and excluded from dotfile deployment, so
 environments; it does not accept `[tools]`, `[env]`, or `[settings]` tables.
 
 Inspect the active files with `mise config`, or try a selection for one command
-with `mise -E node,python config`. After changing the selection, run `mise install`.
+with `mise -E node,python config`. After changing the selection, run
+`mise -C "$HOME" bootstrap`.
 Deselecting a module stops loading its tools and variables but does not uninstall
 already downloaded tools.
 
@@ -100,16 +100,16 @@ See mise's [machine modules](https://mise.jdx.dev/bootstrap/modules.html) and
 
 ## Podman and Kubernetes modules
 
-Replace `docker` or `virtualization` in your deployed `miserc.toml` with
-`podman`, and select `kubernetes` separately if needed. The repository defaults
-still enable only `ai` and `cli`. After preserving any local changes, remove
-old deployed `~/.config/mise/config.docker.toml` and
+The shared `miserc.toml` selects `podman` by default. Select `k8s` separately
+if needed. After preserving any local changes, move the old
+`~/.config/mise/config.podman.toml` out of the active config tree and remove
+obsolete deployed `~/.config/mise/config.docker.toml` and
 `~/.config/mise/config.virtualization.toml`; directory copies may leave old
 files behind. Remove the old Compose plugin launcher at
 `~/.config/docker/cli-plugins/docker-compose` if it came from this repository.
 
 The Podman module installs the full runtime through APT on Debian/Ubuntu or
-Homebrew on macOS. mise manages `docker-compose` as the explicitly selected
+Homebrew on macOS. mise selects `podman-compose` as the
 provider for `podman compose`; Docker CLI, Docker Engine, Colima and a Docker
 service declaration are no longer part of this module. Existing installations,
 Docker services, images and containers are not removed or migrated automatically.
@@ -119,8 +119,7 @@ and `$XDG_DATA_HOME/containers` for rootless persistent data. Its machine
 configuration also follows XDG paths. On macOS, container storage is inside
 the Linux VM. The module sets `REGISTRY_AUTH_FILE` to
 `$XDG_CONFIG_HOME/containers/auth.json` so registry logins persist across
-reboots. `DOCKER_CONFIG=$XDG_CONFIG_HOME/docker` keeps the external Compose
-provider's configuration out of `~/.docker`. Runtime files stay in the
+reboots. Runtime files stay in the
 OS-managed runtime directory; do not redirect `XDG_RUNTIME_DIR` to persistent
 storage. These user paths do not relocate rootful Podman storage.
 
@@ -128,8 +127,8 @@ After enabling the modules and deploying their configuration, run:
 
 ```sh
 mise dot apply
-mise bootstrap --only packages,services,tools --dry-run
-mise bootstrap --only packages,services,tools
+mise -C "$HOME" bootstrap --dry-run
+mise -C "$HOME" bootstrap
 ```
 
 On macOS, initialize a machine once, then start it:
@@ -139,35 +138,23 @@ podman machine init
 podman machine start
 ```
 
-Linux runs containers directly. For the Compose provider to connect to the
-rootless Podman API, enable its user socket on a systemd host:
-
-```sh
-systemctl --user enable --now podman.socket
-```
+On Linux, bootstrap enables and starts the packaged `podman.socket` after
+installing packages. Run bootstrap from a working systemd user session on
+WSL2; standalone `mise bootstrap services` does not run the package hook.
 
 ### Docker API discovery (Testcontainers and k3d)
 
-`config.podman.toml` is authoritative for the Docker-compatible endpoint:
-its `[env]` values replace inherited Docker endpoint variables. No helper
-script, alternate-runtime detection, or socket symlink is needed.
+`conf.d/infra/mise.podman.toml` supplies defaults without replacing nonempty
+`DOCKER_HOST` or `DOCKER_SOCK` values.
 
-- **Linux:** `DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock` selects
-  rootless Podman. If the runtime variable is missing, mise uses the standard
-  `/run/user/<uid>` path. `.zshenv` exports this fallback only when the directory
-  already exists and belongs to the current user. Neither creates a directory;
-  the OS must provision the runtime directory and the user socket must be enabled.
-- **macOS:** a mise template runs `podman machine inspect` to obtain the default
-  machine's forwarded socket for `DOCKER_HOST`. Until Podman and its machine
-  exist, this value is empty so initial bootstrap remains possible. Start the
-  machine before running clients. Socket mount paths use `/var/run/docker.sock`
-  inside the VM, not the forwarded socket on macOS.
-
-`DOCKER_HOST` is the standard client discovery variable, not `DOCKER_SOCKET`.
-`DOCKER_SOCK` supplies k3d's daemon-side socket mount path, and
-`TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` explicitly uses that same path for
-Testcontainers' socket mounts. On Linux these are the rootless socket path
-without `unix://`; on macOS both use the VM-side path.
+- **Linux:** discovery uses `$XDG_RUNTIME_DIR/podman/podman.sock` only when it
+  exists as a Unix socket. If the client uses that socket, `DOCKER_SOCK`
+  defaults to the same path without `unix://`.
+- **macOS:** discovery uses `podman machine inspect` to find the forwarded
+  socket of a running default machine. It does not start the machine. Set
+  k3d's `DOCKER_SOCK` explicitly to the verified VM-side socket path, not the
+  forwarded host path. Configure `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE`
+  separately if your project needs it.
 
 These settings do not start the service or VM. Run clients from a mise-activated
 shell or use `mise exec -- <command>`. GUI-launched IDEs need to inherit this

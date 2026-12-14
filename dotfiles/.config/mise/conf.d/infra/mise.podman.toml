@@ -1,10 +1,40 @@
 [bootstrap.packages]
 "apt:podman" = { os = "linux" }
 "apt:podman-compose" = { os = "linux" }
-"brew:podman" = { os = "macos" }
-"brew:podman-compose" = { os = "macos" }
+"brew:podman" = { os = "macos/arm64" }
+"brew:podman-compose" = { os = "macos/arm64" }
+
+[bootstrap.hooks]
+# mise rejects existing systemd user units on macOS, even in full bootstrap.
+post-packages = '''
+{%- if os() == "linux" -%}
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ] ||
+   ! systemctl --user show-environment >/dev/null; then
+    printf '%s\n' 'Podman needs a running systemd user manager and XDG_RUNTIME_DIR. On WSL2, enable systemd and start a new user session.' >&2
+    exit 1
+fi
+systemctl --user enable --now podman.socket
+{%- elif os() == "macos" and arch() == "x64" -%}
+HOMEBREW_NO_INSTALL_UPGRADE=1 brew install podman podman-compose
+{%- endif -%}
+'''
 
 [env]
 REGISTRY_AUTH_FILE = "{{ xdg_config_home }}/containers/auth.json"
 PODMAN_COMPOSE_PROVIDER = "podman-compose"
-_.source = "{{ xdg_config_home }}/mise/scripts/podman-env.sh"
+DOCKER_HOST.default = '''
+{%- if os() == "linux" and env.XDG_RUNTIME_DIR | default(value="") is starting_with(pat="/") -%}
+{{ exec(command=`socket="$XDG_RUNTIME_DIR/podman/podman.sock"; if [ -S "$socket" ]; then printf 'unix://%s' "$socket"; fi`) }}
+{%- elif os() == "macos" -%}
+{{ exec(command=`socket=$(podman machine inspect --format '{{if eq .State "running"}}{{.ConnectionInfo.PodmanSocket.Path}}{{end}}' 2>/dev/null) &&
+case "$socket" in /*) [ -S "$socket" ] && printf 'unix://%s' "$socket";; esac || true`) }}
+{%- endif -%}
+'''
+# Only default the daemon-side mount path when the client uses our local Linux socket.
+DOCKER_SOCK.default = '''
+{%- set runtime_dir = env.XDG_RUNTIME_DIR | default(value="") -%}
+{%- set socket = runtime_dir ~ "/podman/podman.sock" -%}
+{%- if os() == "linux" and runtime_dir is starting_with(pat="/") and env.DOCKER_HOST | default(value="") == "unix://" ~ socket -%}
+{{ socket }}
+{%- endif -%}
+'''

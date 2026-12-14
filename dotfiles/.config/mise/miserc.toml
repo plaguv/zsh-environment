@@ -2,5 +2,6 @@ env = [
     "system",
     "ai", "cli",
     "go", "java", "node", "python", "rust",
+    "podman",
     "nvim", "zed",
 ]

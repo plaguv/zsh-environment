@@ -1,7 +1,13 @@
 min_version = "2026.10.25"
 
 [dotfiles]
-"~" = { source = "dotfiles", mode = "copy", exclude = [".config/git/config"] }
+"~" = { source = "dotfiles", mode = "copy", exclude = [".config/git/config", ".config/mise/**", ".ssh/config"] }
+"~/.ssh/config" = { source = "dotfiles/.ssh/config", mode = "copy", create_if_missing = true, permissions = "0600" }
+
+[dotfiles.mise-config]
+source = "dotfiles/.config/mise"
+mode = "copy"
+variants = [{ default = true, target = "{{ mise_config_dir }}" }]
 
 [dotfiles."~/.config/git/config/defaults"]
 source = "dotfiles/.config/git/config"

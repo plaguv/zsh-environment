@@ -3,3 +3,7 @@
 
 [settings]
 activate_shims = false
+
+[tasks.bootstrap]
+description = "Set up SSH authentication and signing keys"
+depends = ["ssh:setup"]
