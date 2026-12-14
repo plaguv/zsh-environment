@@ -1,7 +1,0 @@
-[tools]
-node = "26.14.0"
-
-[env]
-NPM_CONFIG_CACHE = "{{ env.XDG_CACHE_HOME }}/npm"
-NPM_CONFIG_USERCONFIG = "{{ env.XDG_CONFIG_HOME }}/npm/npmrc"
-NODE_REPL_HISTORY = "{{ env.XDG_STATE_HOME }}/node/repl_history"

@@ -5,8 +5,8 @@ gradle = "9.9.3"
 quarkus = "3.40.2"
 
 [env]
-GRADLE_USER_HOME = "{{ env.XDG_DATA_HOME }}/gradle"
-MAVEN_USER_HOME = "{{ env.XDG_DATA_HOME }}/maven"
+GRADLE_USER_HOME = "{{ xdg_data_home }}/gradle"
+MAVEN_USER_HOME = "{{ xdg_data_home }}/maven"
 
 [shell_alias]
 mvn = "mvnw"

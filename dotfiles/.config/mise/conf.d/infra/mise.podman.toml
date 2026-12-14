@@ -1,0 +1,10 @@
+[bootstrap.packages]
+"apt:podman" = { os = "linux" }
+"apt:podman-compose" = { os = "linux" }
+"brew:podman" = { os = "macos" }
+"brew:podman-compose" = { os = "macos" }
+
+[env]
+REGISTRY_AUTH_FILE = "{{ xdg_config_home }}/containers/auth.json"
+PODMAN_COMPOSE_PROVIDER = "podman-compose"
+_.source = "{{ xdg_config_home }}/mise/scripts/podman-env.sh"

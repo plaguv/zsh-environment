@@ -1,0 +1,7 @@
+[tools]
+opencode = "2.1.4"
+
+[env]
+CODEX_HOME = "{{ xdg_state_home }}/codex"
+CLAUDE_CONFIG_DIR = "{{ xdg_state_home }}/claude"
+COPILOT_HOME = "{{ xdg_state_home }}/copilot"

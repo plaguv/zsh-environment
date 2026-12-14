@@ -1,0 +1,9 @@
+[tools]
+uv = "0.13.13"
+
+[env]
+PYTHON_HISTORY = "{{ xdg_state_home }}/python/history"
+UV_TOOL_DIR = "{{ xdg_data_home }}/uv/tools"
+UV_TOOL_BIN_DIR = "{{ env.XDG_BIN_HOME | default(value=env.HOME ~ '/.local/bin', boolean=true) }}"
+UV_PYTHON_INSTALL_DIR = "{{ xdg_data_home }}/uv/python"
+UV_CACHE_DIR = "{{ xdg_cache_home }}/uv"

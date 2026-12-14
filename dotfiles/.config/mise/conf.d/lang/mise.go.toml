@@ -1,0 +1,9 @@
+[tools]
+go = "1.27.4"
+
+[env]
+GOPATH = "{{ xdg_data_home }}/go"
+GOBIN = "{{ env.XDG_BIN_HOME | default(value=env.HOME ~ '/.local/bin', boolean=true) }}"
+GOMODCACHE = "{{ xdg_cache_home }}/go/mod"
+GOCACHE = "{{ xdg_cache_home }}/go/build"
+GOENV = "{{ xdg_config_home }}/go/env"

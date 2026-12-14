@@ -9,5 +9,5 @@ ripgrep = "16.0.0"
 starship = "1.28.0"
 
 [env]
-STARSHIP_CONFIG = "{{ env.XDG_CONFIG_HOME }}/starship/starship.toml"
-STARSHIP_CACHE = "{{ env.XDG_CACHE_HOME }}/starship"
+STARSHIP_CONFIG = "{{ xdg_config_home }}/starship/starship.toml"
+STARSHIP_CACHE = "{{ xdg_cache_home }}/starship"

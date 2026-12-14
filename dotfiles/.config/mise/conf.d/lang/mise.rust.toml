@@ -2,6 +2,6 @@
 rust = { version = "1.100", components = "clippy,rustfmt" }
 
 [env]
-CARGO_HOME = "{{ env.XDG_DATA_HOME }}/cargo"
-RUSTUP_HOME = "{{ env.XDG_DATA_HOME }}/rustup"
+CARGO_HOME = "{{ xdg_data_home }}/cargo"
+RUSTUP_HOME = "{{ xdg_data_home }}/rustup"
 _.path = ["{{ env.CARGO_HOME }}/bin"]

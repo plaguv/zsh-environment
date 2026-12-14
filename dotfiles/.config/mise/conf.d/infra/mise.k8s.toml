@@ -5,7 +5,7 @@ kustomize = "5.8.3"
 k3d = "5.9.0"
 
 [env]
-KUBECONFIG = "{{ env.XDG_CONFIG_HOME }}/kube/config"
+KUBECONFIG = "{{ xdg_config_home }}/kube/config"
 
 [shell_alias]
 kubectl = "kubectlw"

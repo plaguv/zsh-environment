@@ -1,7 +1,0 @@
-[tools]
-opencode = "2.1.4"
-
-[env]
-CODEX_HOME = "{{ env.XDG_STATE_HOME }}/codex"
-CLAUDE_CONFIG_DIR = "{{ env.XDG_STATE_HOME }}/claude"
-COPILOT_HOME = "{{ env.XDG_STATE_HOME }}/copilot"

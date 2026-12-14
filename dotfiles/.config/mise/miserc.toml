@@ -1,1 +1,6 @@
-env = ["ai", "cli", "go", "java", "node", "python", "rust"]
+env = [
+    "system",
+    "ai", "cli",
+    "go", "java", "node", "python", "rust",
+    "nvim", "zed",
+]
