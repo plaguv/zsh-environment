@@ -1,5 +1,5 @@
 ---
-name: create-commit-message
+name: suggest-commit-message
 description: Draft a Conventional Commit message from current Git changes and suggest a split when they serve unrelated purposes.
 ---
 
