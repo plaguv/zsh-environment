@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+#MISE description="Import local certificates into the active JDK's cacerts keystore"
 
 set -euo pipefail
 

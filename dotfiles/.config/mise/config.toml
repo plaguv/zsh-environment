@@ -3,8 +3,3 @@
 
 [settings]
 activate_shims = false
-
-[tasks.bootstrap]
-description = "Set up SSH keys and refresh command wrappers"
-depends = ["ssh:setup"]
-run = "mise reshim"

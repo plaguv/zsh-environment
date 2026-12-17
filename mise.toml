@@ -4,25 +4,6 @@ min_version = "2026.10.25"
 # Home bootstrap installs tools after deploying the selected modules.
 task.run_auto_install = false
 
-[tasks.setup]
-description = "Deploy dotfiles and provision the workstation"
-run = [{ task = "deploy" }, { task = "provision" }]
-
-[tasks.deploy]
-description = "Deploy mise configuration, then the selected profiles' dotfiles"
-raw = true
-run = '''
-set -e
-umask 077
-mise dot apply "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
-mise dot apply
-'''
-
-[tasks.provision]
-description = "Install packages and tools, configure services and set up SSH"
-raw = true
-run = 'mise -C "$HOME" bootstrap'
-
 [dotfiles]
 "~/.zshenv" = { source = "dotfiles/.zshenv", mode = "copy" }
 "~/.ssh/config" = { source = "dotfiles/.ssh/config", mode = "copy", create_if_missing = true, permissions = "0600" }
@@ -64,11 +45,6 @@ source = "dotfiles/.config/nvim"
 mode = "copy"
 exclude = ["init.local.lua"]
 variants = [{ profile = "nvim", target = "{{ xdg_config_home }}/nvim" }]
-
-[dotfiles."~/.local/bin/scripts/import-java-keystore.sh"]
-source = "dotfiles/.local/bin/scripts/import-java-keystore.sh"
-mode = "copy"
-variants = [{ profile = "java" }]
 
 [dotfiles."~/.local/bin/wrappers/mvnw"]
 source = "dotfiles/.local/bin/wrappers/mvnw"

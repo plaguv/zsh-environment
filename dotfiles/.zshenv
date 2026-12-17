@@ -18,7 +18,6 @@ path=(
   "$XDG_BIN_HOME"
   "$HOME/.local/bin"
   "$HOME/.local/bin/wrappers"
-  "$HOME/.local/bin/scripts"
   $path
 )
 export PATH

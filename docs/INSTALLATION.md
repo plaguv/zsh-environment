@@ -48,7 +48,7 @@ mise dot diff
 mise run setup
 ```
 
-`setup` runs two checkout tasks in order. You can also run them separately:
+`setup` runs two checkout tasks from `.mise/tasks/` in order. You can also run them separately:
 
 - `mise run deploy` copies mise configuration first, then starts a fresh
   `mise dot apply` so the new module selection controls profile-specific files.
@@ -57,7 +57,8 @@ mise run setup
 
 ## Shared configuration and machine modules
 
-`~/.config/mise/config.toml` holds shared settings and the bootstrap task.
+`~/.config/mise/config.toml` holds shared settings. Global tasks, including
+`bootstrap` and `ssh:setup`, live in `~/.config/mise/tasks/`.
 Packages, tool versions, and environment variables live in
 `conf.d/<category>/mise.<module>.toml` and load only when their module is selected.
 
@@ -194,6 +195,13 @@ Provision a cluster separately. `kubectl` uses XDG defaults for its kubeconfig
 and discovery cache, and picks up an XDG kuberc if present. An explicit
 `KUBECONFIG`, `KUBERC`, `KUBECACHEDIR`, or applicable command-line flag still
 wins. Use `kubectl` directly in an activated shell or with `mise exec`.
+
+## Java certificates
+
+Place trusted `.crt`, `.cer`, `.pem` or `.der` files in `${XDG_DATA_HOME:-$HOME/.local/share}/cert`.
+With the intended JDK active, run `mise run java:import-keystore` to import
+them into its `cacerts` store. The filename without its extension is the alias.
+Existing aliases are skipped. Run this manually for each new JDK.
 
 ## Maven command wrapper
 
