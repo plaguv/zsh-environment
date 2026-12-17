@@ -1,15 +1,53 @@
 min_version = "2026.10.25"
 
 [dotfiles]
-"~" = { source = "dotfiles", mode = "copy", exclude = [".config/git/config", ".config/mise/**", ".ssh/config"] }
+"~/.zshenv" = { source = "dotfiles/.zshenv", mode = "copy" }
 "~/.ssh/config" = { source = "dotfiles/.ssh/config", mode = "copy", create_if_missing = true, permissions = "0600" }
 
 [dotfiles.mise-config]
 source = "dotfiles/.config/mise"
 mode = "copy"
+exclude = ["*.local.toml", "**/*.local.toml"]
 variants = [{ default = true, target = "{{ mise_config_dir }}" }]
+
+[dotfiles.git-ignore]
+source = "dotfiles/.config/git/ignore"
+mode = "copy"
+create_if_missing = true
+variants = [{ default = true, target = "{{ xdg_config_home }}/git/ignore" }]
 
 [dotfiles."~/.config/git/config/defaults"]
 source = "dotfiles/.config/git/config"
 merge = "missing"
 format = "ini"
+
+[dotfiles."~/.config/opencode/opencode.json/defaults"]
+source = "dotfiles/.config/opencode/opencode.json"
+merge = "missing"
+format = "jsonc"
+
+[dotfiles.zsh]
+source = "dotfiles/.config/zsh"
+mode = "copy"
+variants = [{ profile = "cli", target = "{{ xdg_config_home }}/zsh" }]
+
+[dotfiles.starship]
+source = "dotfiles/.config/starship/starship.toml"
+mode = "copy"
+variants = [{ profile = "cli", target = "{{ xdg_config_home }}/starship/starship.toml" }]
+
+[dotfiles.nvim]
+source = "dotfiles/.config/nvim"
+mode = "copy"
+exclude = ["init.local.lua"]
+variants = [{ profile = "nvim", target = "{{ xdg_config_home }}/nvim" }]
+
+[dotfiles."~/.local/bin/scripts/import-java-keystore.sh"]
+source = "dotfiles/.local/bin/scripts/import-java-keystore.sh"
+mode = "copy"
+variants = [{ profile = "java" }]
+
+[dotfiles."~/.local/bin/wrappers/mvnw"]
+source = "dotfiles/.local/bin/wrappers/mvnw"
+mode = "copy"
+variants = [{ profile = "java" }]

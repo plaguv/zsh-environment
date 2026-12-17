@@ -88,8 +88,10 @@ ensure_mise() {
 }
 
 import_config() {
+    local mise_config_dir="${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
     mise -C "$repo_dir" trust "$repo_dir/mise.toml" || die 'Could not trust the checkout mise config.'
-    (umask 077; mise -C "$repo_dir" dot apply) || die 'Could not deploy dotfiles from the checkout.'
+    (umask 077; mise -C "$repo_dir" dot apply "$mise_config_dir") || die 'Could not deploy the shared mise configuration.'
+    (umask 077; mise -C "$repo_dir" dot apply) || die 'Could not deploy dotfiles for the selected modules.'
 }
 
 bootstrap_home() {

@@ -9,13 +9,23 @@ if ! command -v mvn >/dev/null 2>&1; then
 fi
 
 config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
-cache_home=${XDG_CACHE_HOME:-"$HOME/.cache"}
 data_home=${XDG_DATA_HOME:-"$HOME/.local/share"}
 export MAVEN_USER_HOME=${MAVEN_USER_HOME:-"$data_home/maven"}
 
 settings_file="$config_home/maven/settings.xml"
-if [ -f "$settings_file" ]; then
+local_repo="$MAVEN_USER_HOME/repository"
+for arg do
+    case "$arg" in
+        -s|--settings|-s=*|--settings=*) settings_file= ;;
+        -Dmaven.repo.local=*|--define=maven.repo.local=*) local_repo= ;;
+        --) break ;;
+    esac
+done
+if [ -n "$settings_file" ] && [ -f "$settings_file" ] && [ -s "$settings_file" ]; then
     set -- --settings "$settings_file" "$@"
 fi
+if [ -n "$local_repo" ]; then
+    set -- "-Dmaven.repo.local=$local_repo" "$@"
+fi
 
-exec mvn "-Dmaven.repo.local=$data_home/maven/repository" "$@"
+exec mvn "$@"

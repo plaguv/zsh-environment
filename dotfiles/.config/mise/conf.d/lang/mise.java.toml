@@ -6,7 +6,7 @@ quarkus = "3.40.2"
 
 [env]
 GRADLE_USER_HOME = "{{ xdg_data_home }}/gradle"
-MAVEN_USER_HOME = "{{ xdg_data_home }}/maven"
+MAVEN_USER_HOME.default = "{{ xdg_data_home }}/maven"
 
-[shell_alias]
-mvn = "mvnw"
+[wrappers.mvn]
+command = "{{ env.HOME }}/.local/bin/wrappers/mvnw"

@@ -23,7 +23,7 @@ Register each public key with your Git hosting service for its respective purpos
 
 To keep keys from an earlier install, rename `id_ed25519` to `id_ed25519_auth` and `id_ed25519_signing` to `id_ed25519_sign`, along with their corresponding `.pub` files, before running the installer. Do not overwrite keys that already exist at the new paths.
 
-The contents of `dotfiles/` use the same names and directory layout as their destinations under your home directory. For example, `dotfiles/.config/zsh/aliases.zsh` is deployed as `~/.config/zsh/aliases.zsh`. mise uses copy mode, so edit the repository sources and rerun `mise dot apply` to deploy changes.
+Edit shared configuration in the checkout. `mise.toml` deploys files by profile, including Zsh and Starship. Review `mise dot diff` before applying: changes made directly to managed copies will be replaced.
 
 The installer does not change your login shell. Once setup finishes, start a Zsh session with `zsh` or set Zsh as your login shell using your operating system's usual method.
 
@@ -37,6 +37,8 @@ A directory copy does not remove them. If mise is already installed, run:
 git clone https://github.com/plaguv/zsh-environment.git
 cd zsh-environment
 mise trust mise.toml
+mise dot diff
+(umask 077; mise dot apply "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}")
 mise dot diff
 (umask 077; mise dot apply)
 mise -C "$HOME" bootstrap --dry-run
@@ -63,25 +65,9 @@ A Debian workstation can instead select:
 env = ["system", "ai", "cli", "go", "java", "node", "python", "rust", "podman", "k8s"]
 ```
 
-`env = []` selects only the base config. The deployed `miserc.toml` is a copy:
-reapplying dotfiles can overwrite destination edits or report a conflict. Edit
-the repository copy too if you want the selection to persist across applies.
-Use `~/.config/mise/config.local.toml` for machine-specific tool versions,
-environment variables, or settings. For example:
-
-```toml
-[env]
-EDITOR = "nvim"
-
-[tools]
-node = "24"
-```
-
-Local files override the shared configuration and selected modules. Keep these
-files on the destination machine: repository `*.local.toml` files in the mise
-source directory are ignored by Git and excluded from dotfile deployment, so
-`mise dot apply` does not overwrite these local overrides. `miserc.toml` selects
-environments; it does not accept `[tools]`, `[env]`, or `[settings]` tables.
+`env = []` selects only the base config. Keep shared defaults in the checkout.
+For machine-specific mise settings, use `~/.config/mise/config.local.toml`
+on the destination machine. Deployment excludes `*.local.toml` files.
 
 Inspect the active files with `mise config`, or try a selection for one command
 with `mise -E node,python config`. After changing the selection, run
@@ -193,44 +179,27 @@ when creating users. Bootstrap installs packages but does not edit these mapping
 Use `podman info` and `podman compose version` to verify the setup. Commands
 are named `podman` and `podman compose`; no Docker compatibility alias is added.
 
-The Kubernetes module provides standalone `kubectl`, Helm, and the k3s binary
-on Linux. It sets the XDG kubeconfig/kuberc paths and enables the `kubectlw`
-alias. It does not create a cluster or install a k3s service. Provision a
-cluster separately and place its kubeconfig at `$XDG_CONFIG_HOME/kube/config`.
-macOS installs kubectl and Helm, skips the Linux-only k3s binary, and installs
-Colima through Homebrew. Start its Linux VM and local k3s cluster with:
+The optional `k8s` module supplies `kubectl`, Helm, Kustomize, and k3d.
+Provision a cluster separately. `kubectl` uses XDG defaults for its kubeconfig
+and discovery cache, and picks up an XDG kuberc if present. An explicit
+`KUBECONFIG`, `KUBERC`, `KUBECACHEDIR`, or applicable command-line flag still
+wins. Use `kubectl` directly in an activated shell or with `mise exec`.
 
-```sh
-mkdir -p "$(dirname "$KUBECONFIG")"
-colima start kubernetes --runtime containerd --kubernetes
-kubectl cluster-info
-```
+## Maven command wrapper
 
-Colima manages k3s inside that VM; mise's Linux k3s version does not pin the
-VM's version. Add `--kubernetes-version` with a complete k3s release identifier
-to select it explicitly. Colima's VM is separate from Podman's machine, so
-images and containers are not automatically shared. The existing XDG variables
-guide Colima's configuration and cache paths, although an existing `~/.colima`
-directory takes precedence and Colima may still use `~/.kube` for temporary files.
+Bootstrap runs `mise reshim` to make the Java profile's `mvn` wrapper available
+to interactive shells. If you only apply dotfiles after changing wrappers,
+run `mise -C "$HOME" reshim` and start a new shell. Project `./mvnw` scripts
+remain independent.
 
-## Neovim configuration in the CLI module
+## Machine-specific settings
 
-Neovim is declared in `config.cli.toml`. Selecting `"cli"` in the `env` list
-in `~/.config/mise/miserc.toml` enables both the CLI tools and deployment of
-`dotfiles/.config/nvim/`. Run `mise dot apply` from this checkout, then
-`mise install` to install the selected tools.
+- SSH: existing `~/.ssh/config` is preserved, including host and key selections.
+- OpenCode: `mise.toml` adds missing defaults on every workstation without replacing MCP servers or connections.
+- Neovim: move machine-specific keymaps and settings into `$XDG_CONFIG_HOME/nvim/init.local.lua` before applying. It loads after the shared configuration.
+- Zed: the editor module installs the app on macOS and leaves its settings alone.
 
-The main directory copy excludes `.config/nvim`; a separate copy entry with
-`variants = [{ profile = "cli" }]` deploys it only when `cli` is selected.
-The profile matches an environment name in `env`, not a tool or directory name.
-
-Deselecting `cli` stops deploying the Neovim configuration and requesting the
-CLI tools, but preserves previously deployed config and installed binaries.
-
-## Preserve local Git settings
-
-The Git config is excluded from the whole-directory copy and deployed through
-an INI edit with `merge = "missing"`. `mise dot apply` fills in missing keys from
+Git config uses an INI edit with `merge = "missing"`. `mise dot apply` fills in missing keys from
 `dotfiles/.config/git/config` while retaining existing values, including
 `user.name`, `user.email`, and machine-specific overrides. Subsequent changes
 to repository defaults only affect keys that are still absent on the machine.
