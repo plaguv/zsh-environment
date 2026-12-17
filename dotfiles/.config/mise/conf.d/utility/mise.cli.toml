@@ -11,6 +11,7 @@ fzf = "0.76.0"
 jq = "1.8.2"
 ripgrep = "16.0.0"
 starship = "1.28.0"
+yq = "4.55.1"
 
 [env]
 STARSHIP_CONFIG = "{{ xdg_config_home }}/starship/starship.toml"
