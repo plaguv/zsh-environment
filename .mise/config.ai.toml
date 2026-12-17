@@ -1,4 +1,0 @@
-[dotfiles."~/.config/opencode/opencode.json/defaults"]
-source = "../dotfiles/.config/opencode/opencode.json"
-format = "jsonc"
-merge = "missing"
