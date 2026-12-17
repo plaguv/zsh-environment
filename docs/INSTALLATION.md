@@ -203,12 +203,25 @@ With the intended JDK active, run `mise run java:import-keystore` to import
 them into its `cacerts` store. The filename without its extension is the alias.
 Existing aliases are skipped. Run this manually for each new JDK.
 
-## Maven command wrapper
+## Maven settings
 
-Bootstrap runs `mise reshim` to make the Java profile's `mvn` wrapper available
-to interactive shells. If you only apply dotfiles after changing wrappers,
-run `mise -C "$HOME" reshim` and start a new shell. Project `./mvnw` scripts
-remain independent.
+The `java` profile creates `$XDG_CONFIG_HOME/maven/settings.xml` only if missing.
+Existing files, including credentials and repository settings, are preserved.
+For an existing file, set `<localRepository>${env.MAVEN_USER_HOME}/repository</localRepository>`
+inside `<settings>` to use the same XDG repository as a fresh installation.
+In a new shell, run `mvn` directly. Mise supplies `--settings`
+through `MAVEN_ARGS`, and the XML puts the repository in
+`$MAVEN_USER_HOME/repository` (normally `~/.local/share/maven/repository`).
+Existing artifacts are not moved.
+
+Maven 3.10.2 uses the first settings argument. To select another file for one
+build, use `MAVEN_ARGS='-s other.xml' mvn verify` instead of appending `-s`.
+`-Dmaven.repo.local=/path/to/repository` still overrides the XML.
+Project wrappers launching Maven before 3.9 may ignore `MAVEN_ARGS`.
+
+When upgrading from the old workstation wrapper, run `mise -C "$HOME" reshim`
+once after deployment to clear stale shims. The old `~/.local/bin/wrappers/mvnw`
+copy can be removed. Keep project `./mvnw` scripts.
 
 ## Machine-specific settings
 

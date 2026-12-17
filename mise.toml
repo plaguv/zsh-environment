@@ -46,7 +46,8 @@ mode = "copy"
 exclude = ["init.local.lua"]
 variants = [{ profile = "nvim", target = "{{ xdg_config_home }}/nvim" }]
 
-[dotfiles."~/.local/bin/wrappers/mvnw"]
-source = "dotfiles/.local/bin/wrappers/mvnw"
+[dotfiles.maven-settings]
+source = "dotfiles/.config/maven/settings.xml"
 mode = "copy"
-variants = [{ profile = "java" }]
+create_if_missing = true
+variants = [{ profile = "java", target = "{{ xdg_config_home }}/maven/settings.xml" }]

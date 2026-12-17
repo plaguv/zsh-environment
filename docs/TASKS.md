@@ -18,7 +18,7 @@ Available from any directory after `deploy` copies the [global task scripts](../
 
 | Command | When to use it | What it does |
 | --- | --- | --- |
-| `mise run bootstrap` | To rerun only the final setup steps | Runs `ssh:setup`, then `mise reshim` to refresh command wrappers. |
+| `mise run bootstrap` | To rerun the final workstation setup step | Runs `ssh:setup`. |
 | `mise run ssh:setup` | To create authentication and signing keys or recover missing public keys | Creates missing Ed25519 key pairs, rebuilds public keys from existing private keys and leaves complete pairs untouched. |
 | `mise run java:import-keystore` | Manually, after adding trusted certificates or switching JDKs | Imports certificates from `${XDG_DATA_HOME:-$HOME/.local/share}/cert` into the active JDK's `cacerts`, skipping existing aliases. Requires `JAVA_HOME` and `keytool`. |
 
