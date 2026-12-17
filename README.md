@@ -1,25 +1,40 @@
-# Zsh Environment
+# Dotfiles
 
-A portable shell environment for my workstations. It uses [Zsh](https://www.zsh.org/) as the shell, [Starship](https://starship.rs/) for the prompt, and [mise](https://mise.jdx.dev/) to deploy dotfiles and manage language runtimes and command-line tools.
+[![mise](https://img.shields.io/badge/mise-7257D5?style=flat-square)](https://mise.jdx.dev/)
+[![Zsh](https://img.shields.io/badge/Zsh-F15A24?style=flat-square&logo=zsh&logoColor=white)](https://www.zsh.org/)
+[![Starship](https://img.shields.io/badge/Starship-DD0B78?style=flat-square&logo=starship&logoColor=white)](https://starship.rs/)
+[![Neovim](https://img.shields.io/badge/Neovim-478832?style=flat-square&logo=neovim&logoColor=white)](https://neovim.io/)
+[![Zed](https://img.shields.io/badge/Zed-084CCF?style=flat-square&logo=zedindustries&logoColor=white)](https://zed.dev/)
+[![Renovate](https://img.shields.io/badge/Renovate-1A6599?style=flat-square&logo=renovate&logoColor=white)](.github/renovate.json)
 
-## Install
+Repository I use to keep my workstations in sync and set up new ones quickly. Feel free to borrow whatever works for you.
 
-Simply clone the repository and run the installer:
+My main editors are [Zed](https://zed.dev/) and [Neovim](https://neovim.io/). I use [mise](https://mise.jdx.dev/) to deploy shared settings, install packages and pin tool versions. [Renovate](https://docs.renovatebot.com/) opens pull requests when updates are available, so most things should be up-to-date.
+
+The setup follows the [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/) wherever possible, with room for [local settings](docs/mise/CONFIGURATION.md#local-settings) on each machine.
+
+## Quick start
+
+On Debian or macOS, clone this repository and run the following from its root:
 
 ```sh
 ./install.sh
 ```
 
-The installer installs mise if needed, trusts the checkout and runs `mise run setup`. For subsequent updates, run `mise run deploy` to apply dotfiles or `mise run setup` to also provision the workstation. See the [installation guide](docs/INSTALLATION.md) for prerequisites and upgrade steps.
+The script installs mise if needed, trusts the checkout and runs `mise run setup`.
 
-## Custom mise tasks
+After pulling changes, run `mise run deploy` to refresh just the dotfiles or `mise run setup` to update packages and tools as well.
 
-See the [task reference](docs/TASKS.md) for each command, what it does and whether it runs from the checkout or anywhere on the workstation.
+[Installation](docs/mise/INSTALLATION.md) · [Repository structure](docs/mise/STRUCTURE.md) · [Configuration](docs/mise/CONFIGURATION.md) · [Tasks](docs/mise/TASKS.md)
 
-## Terminal preview
+## Terminal
 
-![Terminal preview](docs/terminal-banner.png)
+![Zsh terminal with the Starship prompt](docs/banner/terminal-banner.png)
 
-## Neovim preview
+## Neovim
 
-![Neovim preview](docs/nvim-banner.png)
+![Neovim editor preview](docs/banner/nvim-banner.png)
+
+## Zed
+
+![Zed editor preview](docs/banner/zed-banner.png)
