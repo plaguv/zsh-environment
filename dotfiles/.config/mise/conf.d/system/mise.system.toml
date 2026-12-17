@@ -2,5 +2,8 @@
 "apt:git" = { os = "linux" }
 "apt:openssh-client" = { os = "linux" }
 "apt:keychain" = { os = "linux" }
+"apt:wget" = { os = "linux" }
+
 "brew:git" = { os = "macos/arm64" }
 "brew:keychain" = { os = "macos/arm64" }
+"brew:wget" = { os = "macos/arm64" }

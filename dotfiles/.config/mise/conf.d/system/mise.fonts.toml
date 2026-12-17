@@ -1,0 +1,3 @@
+[bootstrap.packages]
+"brew-cask:font-jetbrains-mono-nerd-font" = { os = "macos/arm64" }
+"brew-cask:font-lilex-nerd-font" = { os = "macos/arm64" }
