@@ -228,11 +228,7 @@ copy can be removed. Keep project `./mvnw` scripts.
 ## Machine-specific settings
 
 - SSH: existing `~/.ssh/config` is preserved, including host and key selections.
-- OpenCode: `mise.toml` adds missing defaults on every workstation without replacing MCP servers or connections.
+- Git: the `system` profile copies `$XDG_CONFIG_HOME/git/config` and `$XDG_CONFIG_HOME/git/ignore` only when each file is missing. Subsequent deployments preserve local edits, including `user.name` and `user.email`.
+- OpenCode: the `ai` profile copies bundled agents and skills into `$XDG_CONFIG_HOME/opencode/` and creates `opencode.json` only if it is missing.
 - Neovim: move machine-specific keymaps and settings into `$XDG_CONFIG_HOME/nvim/init.local.lua` before applying. It loads after the shared configuration.
 - Zed: the editor module installs the app on macOS and leaves its settings alone.
-
-Git config uses an INI edit with `merge = "missing"`. `mise dot apply` fills in missing keys from
-`dotfiles/.config/git/config` while retaining existing values, including
-`user.name`, `user.email`, and machine-specific overrides. Subsequent changes
-to repository defaults only affect keys that are still absent on the machine.
