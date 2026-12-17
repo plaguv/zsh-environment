@@ -10,7 +10,7 @@ Simply clone the repository and run the installer:
 ./install.sh
 ```
 
-The installer sets up base packages, applies the dotfiles from `dotfiles/`, and installs runtimes and command-line tools declared in the mise configuration. See the [installation guide](docs/INSTALLATION.md) for prerequisites and manual setup instructions.
+The installer installs mise if needed, trusts the checkout and runs `mise run setup`. For subsequent updates, run `mise run deploy` to apply dotfiles or `mise run setup` to also provision the workstation. See the [installation guide](docs/INSTALLATION.md) for prerequisites and upgrade steps.
 
 ## Terminal preview
 

@@ -9,13 +9,22 @@ This guide uses the GitHub repository [`plaguv/zsh-environment`](https://github.
 - `sudo` access.
 - On macOS: Homebrew.
 
+When upgrading, back up local edits and move superseded files outside the active
+mise directory before running either setup path. In particular, old
+`config.podman.toml` can still start the socket during environment loading.
+Move the old extensionless `tasks/ssh/setup` aside so it does not shadow
+`tasks/ssh/setup.sh`. Directory copies leave renamed files behind.
+
 Clone the repository and run the installer from its directory:
 
 ```sh
 ./install.sh
 ```
 
-The installer detects the operating system and installs mise if needed. It trusts the checkout, deploys [`dotfiles/`](../dotfiles/) into your home directory, then runs `mise -C "$HOME" bootstrap` to install the selected modules' packages and runtimes and set up SSH. Zsh need not be installed beforehand. With Podman selected on Linux, run from a systemd user session with `XDG_RUNTIME_DIR` set.
+Run as your regular user. The installer detects the OS, installs mise if needed,
+trusts the checkout and runs `mise run setup`. Zsh need not be installed
+beforehand. With Podman selected on Linux, run from a systemd user session
+with `XDG_RUNTIME_DIR` set.
 
 Bootstrap runs `ssh:setup` to create two independent Ed25519 key pairs in `~/.ssh`: `id_ed25519_auth` for authentication and `id_ed25519_sign` for signing. It leaves complete pairs untouched and can recover a missing `.pub` file from its private key, prompting for the passphrase if needed. If only a `.pub` file remains, restore its private key or move the orphaned file before retrying. The initial deploy seeds `~/.ssh/config` only if it is missing.
 
@@ -27,23 +36,24 @@ Edit shared configuration in the checkout. `mise.toml` deploys files by profile,
 
 The installer does not change your login shell. Once setup finishes, start a Zsh session with `zsh` or set Zsh as your login shell using your operating system's usual method.
 
-## Apply the configuration manually
+## Run setup directly with mise
 
-On an existing installation, back up local edits and move superseded module files
-(especially `config.podman.toml`) outside the active mise config directory first.
-A directory copy does not remove them. If mise is already installed, run:
+If mise is already installed, run:
 
 ```sh
 git clone https://github.com/plaguv/zsh-environment.git
 cd zsh-environment
 mise trust mise.toml
 mise dot diff
-(umask 077; mise dot apply "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}")
-mise dot diff
-(umask 077; mise dot apply)
-mise -C "$HOME" bootstrap --dry-run
-mise -C "$HOME" bootstrap
+mise run setup
 ```
+
+`setup` runs two checkout tasks in order. You can also run them separately:
+
+- `mise run deploy` copies mise configuration first, then starts a fresh
+  `mise dot apply` so the new module selection controls profile-specific files.
+- `mise run provision` runs `mise -C "$HOME" bootstrap` using the deployed
+  configuration. Preview it with `mise -C "$HOME" bootstrap --dry-run`.
 
 ## Shared configuration and machine modules
 
@@ -109,12 +119,12 @@ reboots. Runtime files stay in the
 OS-managed runtime directory; do not redirect `XDG_RUNTIME_DIR` to persistent
 storage. These user paths do not relocate rootful Podman storage.
 
-After enabling the modules and deploying their configuration, run:
+After enabling the modules in the checkout, run:
 
 ```sh
-mise dot apply
+mise run deploy
 mise -C "$HOME" bootstrap --dry-run
-mise -C "$HOME" bootstrap
+mise run provision
 ```
 
 On macOS, initialize a machine once, then start it:

@@ -1,5 +1,28 @@
 min_version = "2026.10.25"
 
+[settings]
+# Home bootstrap installs tools after deploying the selected modules.
+task.run_auto_install = false
+
+[tasks.setup]
+description = "Deploy dotfiles and provision the workstation"
+run = [{ task = "deploy" }, { task = "provision" }]
+
+[tasks.deploy]
+description = "Deploy mise configuration, then the selected profiles' dotfiles"
+raw = true
+run = '''
+set -e
+umask 077
+mise dot apply "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
+mise dot apply
+'''
+
+[tasks.provision]
+description = "Install packages and tools, configure services and set up SSH"
+raw = true
+run = 'mise -C "$HOME" bootstrap'
+
 [dotfiles]
 "~/.zshenv" = { source = "dotfiles/.zshenv", mode = "copy" }
 "~/.ssh/config" = { source = "dotfiles/.ssh/config", mode = "copy", create_if_missing = true, permissions = "0600" }
