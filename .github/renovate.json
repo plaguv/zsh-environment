@@ -4,11 +4,24 @@
   "mise": {
     "enabled": true
   },
+  "customDatasources": {
+    "openshift-cli": {
+      "defaultRegistryUrlTemplate": "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/",
+      "format": "html"
+    }
+  },
   "packageRules": [
     {
       "matchManagers": ["mise"],
       "groupName": "mise tool updates",
       "schedule": ["* 0 * * *"]
+    },
+    {
+      "matchManagers": ["mise"],
+      "matchDepNames": ["oc"],
+      "overrideDatasource": "custom.openshift-cli",
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)/?$",
+      "versioning": "semver"
     }
   ]
 }
