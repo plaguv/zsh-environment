@@ -1,4 +1,11 @@
 {
+    "agent_servers": {
+        "opencode": {
+            "type": "custom",
+            "command": "opencode",
+            "args": ["acp"]
+        }
+    },
     "agent": {
         "dock": "right",
         "play_sound_when_agent_done": "always",
@@ -19,8 +26,8 @@
     "buffer_font_family": "Lilex Nerd Font",
     "buffer_font_size": 16,
     "buffer_font_features": {
-      "calt": false,
-      "liga": true
+        "calt": false,
+        "liga": true
     },
     "collaboration_panel": {
         "button": false
