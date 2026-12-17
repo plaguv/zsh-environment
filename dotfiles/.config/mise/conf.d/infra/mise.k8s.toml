@@ -5,7 +5,7 @@ kustomize = "5.8.3"
 k3d = "5.9.0"
 
 [env]
-KUBECONFIG.default = "{{ xdg_config_home }}/kube/config"
-KUBECACHEDIR.default = "{{ xdg_cache_home }}/kube"
+KUBECONFIG = "{{ xdg_config_home }}/kube/config"
+KUBECACHEDIR = "{{ xdg_cache_home }}/kube"
 # kubectl errors when KUBERC explicitly points to a nonexistent file.
-KUBERC.default = "{% set path = xdg_config_home ~ '/kube/kuberc' %}{% if path is file %}{{ path }}{% endif %}"
+KUBERC = "{% set path = xdg_config_home ~ '/kube/kuberc' %}{% if path is file %}{{ path }}{% endif %}"

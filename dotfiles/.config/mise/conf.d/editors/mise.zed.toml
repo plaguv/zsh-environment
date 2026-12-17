@@ -1,2 +1,2 @@
 [bootstrap.packages]
-"brew-cask:zed" = { os = "macos" }
+"brew-cask:zed" = { os = "macos/arm64" }

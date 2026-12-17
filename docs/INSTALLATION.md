@@ -7,7 +7,7 @@ This guide uses the GitHub repository [`plaguv/zsh-environment`](https://github.
 ### Prerequisites
 
 - `sudo` access.
-- On macOS: Homebrew.
+- On macOS: Apple Silicon and native ARM64 Homebrew.
 
 When upgrading, back up local edits and move superseded files outside the active
 mise directory before running either setup path. In particular, old
@@ -141,15 +141,16 @@ WSL2; standalone `mise bootstrap services` does not run the package hook.
 
 ### Docker API discovery (Testcontainers and k3d)
 
-`conf.d/infra/mise.podman.toml` supplies defaults without replacing nonempty
-`DOCKER_HOST` or `DOCKER_SOCK` values.
+The Podman module replaces inherited `DOCKER_HOST` and `DOCKER_SOCK` values.
+`conf.d/infra/scripts/podman-bootstrap.sh` handles Linux socket activation
+during bootstrap. `podman-socket.sh` only discovers the client endpoint and
+returns an empty value when no socket is available.
 
 - **Linux:** discovery uses `$XDG_RUNTIME_DIR/podman/podman.sock` only when it
-  exists as a Unix socket. If the client uses that socket, `DOCKER_SOCK`
-  defaults to the same path without `unix://`.
+  exists as a Unix socket. `DOCKER_SOCK` is the same path without `unix://`.
 - **macOS:** discovery uses `podman machine inspect` to find the forwarded
   socket of a running default machine. It does not start the machine. Set
-  k3d's `DOCKER_SOCK` explicitly to the verified VM-side socket path, not the
+  k3d's `DOCKER_SOCK` in the project configuration to the VM-side socket path, not the
   forwarded host path. Configure `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE`
   separately if your project needs it.
 
@@ -191,10 +192,10 @@ Use `podman info` and `podman compose version` to verify the setup. Commands
 are named `podman` and `podman compose`; no Docker compatibility alias is added.
 
 The optional `k8s` module supplies `kubectl`, Helm, Kustomize, and k3d.
-Provision a cluster separately. `kubectl` uses XDG defaults for its kubeconfig
-and discovery cache, and picks up an XDG kuberc if present. An explicit
-`KUBECONFIG`, `KUBERC`, `KUBECACHEDIR`, or applicable command-line flag still
-wins. Use `kubectl` directly in an activated shell or with `mise exec`.
+Provision a cluster separately. The module replaces inherited `KUBECONFIG`
+and `KUBECACHEDIR` with XDG paths. It sets `KUBERC` to the XDG kuberc file
+when present and clears it otherwise. Use `kubectl` directly in an activated
+shell or with `mise exec`.
 
 ## Java certificates
 
@@ -209,13 +210,14 @@ The `java` profile creates `$XDG_CONFIG_HOME/maven/settings.xml` only if missing
 Existing files, including credentials and repository settings, are preserved.
 For an existing file, set `<localRepository>${env.MAVEN_USER_HOME}/repository</localRepository>`
 inside `<settings>` to use the same XDG repository as a fresh installation.
-In a new shell, run `mvn` directly. Mise supplies `--settings`
-through `MAVEN_ARGS`, and the XML puts the repository in
+In a new shell, run `mvn` directly. The Java module replaces inherited
+`MAVEN_USER_HOME` and `MAVEN_ARGS` values and always points `--settings`
+at the deployed file. The XML puts the repository in
 `$MAVEN_USER_HOME/repository` (normally `~/.local/share/maven/repository`).
 Existing artifacts are not moved.
 
-Maven 3.10.2 uses the first settings argument. To select another file for one
-build, use `MAVEN_ARGS='-s other.xml' mvn verify` instead of appending `-s`.
+Maven 3.10.2 uses the first settings argument, so appending `-s` does not
+override the module's selection.
 `-Dmaven.repo.local=/path/to/repository` still overrides the XML.
 Project wrappers launching Maven before 3.9 may ignore `MAVEN_ARGS`.
 

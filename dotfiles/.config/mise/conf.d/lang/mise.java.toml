@@ -6,14 +6,5 @@ quarkus = "3.40.2"
 
 [env]
 GRADLE_USER_HOME = "{{ xdg_data_home }}/gradle"
-MAVEN_USER_HOME.default = "{{ xdg_data_home }}/maven"
-
-MAVEN_ARGS = '''
-{%- set args = env.MAVEN_ARGS | default(value="") -%}
-{%- set settings = xdg_config_home ~ "/maven/settings.xml" -%}
-{%- if settings is file and not args is matching(pat="(^|\\s)(-s|--settings)(=|\\s)") -%}
---settings "{{ settings }}" {{ args }}
-{%- else -%}
-{{ args }}
-{%- endif -%}
-'''
+MAVEN_USER_HOME = "{{ xdg_data_home }}/maven"
+MAVEN_ARGS = '--settings "{{ xdg_config_home }}/maven/settings.xml"'
