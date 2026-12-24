@@ -1,5 +1,5 @@
 [tools]
-opencode = "2.6.6"
+opencode = "2.6.7"
 
 [env]
 CODEX_HOME = "{{ xdg_state_home }}/codex"
