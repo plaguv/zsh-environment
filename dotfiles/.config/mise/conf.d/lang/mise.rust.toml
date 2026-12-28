@@ -1,5 +1,5 @@
 [tools]
-rust = { version = "1.100", components = "clippy,rustfmt" }
+rust = { version = "1.101", components = "clippy,rustfmt" }
 
 [env]
 CARGO_HOME = "{{ xdg_data_home }}/cargo"
