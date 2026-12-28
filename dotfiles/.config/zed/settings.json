@@ -46,6 +46,26 @@
             "language_servers": ["taplo", "..."]
         }
     },
+    "lsp": {
+        "lemminx": {
+            "initialization_options": {
+                "settings": {
+                    "xml": {
+                        "server": {
+                            "workDir": "~/.cache/lemminx"
+                        }
+                    }
+                }
+            },
+            "settings": {
+                "xml": {
+                    "server": {
+                        "workDir": "~/.cache/lemminx"
+                    }
+                }
+            }
+        }
+    },
     "project_panel": {
         "dock": "left",
         "indent_size": 24.0
