@@ -11,5 +11,5 @@ post-packages = '"{{ config_root }}/scripts/podman-bootstrap.sh"'
 REGISTRY_AUTH_FILE = "{{ xdg_config_home }}/containers/auth.json"
 PODMAN_COMPOSE_PROVIDER = "podman-compose"
 DOCKER_HOST = '{{ exec(command="./scripts/podman-socket.sh") }}'
-# The forwarded macOS socket is not a mount path inside Podman Machine.
-DOCKER_SOCK = '{% if os() == "linux" %}{{ env.DOCKER_HOST | replace(from="unix://", to="") }}{% endif %}'
+# On macOS this is the socket path inside Podman Machine, usable as a mount source.
+DOCKER_SOCK = '{{ exec(command="./scripts/podman-socket.sh --mount") }}'
