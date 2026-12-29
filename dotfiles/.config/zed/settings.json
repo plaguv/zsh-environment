@@ -66,6 +66,14 @@
             }
         }
     },
+    "file_types": {
+        "Dockerfile": [
+            "Dockerfile",
+            "Dockerfile.*",
+            "Containerfile",
+            "Contaienrfile.*"
+        ]
+    },
     "project_panel": {
         "dock": "left",
         "indent_size": 24.0
