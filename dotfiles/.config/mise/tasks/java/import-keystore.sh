@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-CERT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/cert"
+CERT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ca-certificates/certs"
 
 log() {
   printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
