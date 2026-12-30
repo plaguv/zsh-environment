@@ -20,6 +20,7 @@ Available from any directory after deployment.
 | --- | --- |
 | `mise run bootstrap` | Run `ssh:setup`, the final step of mise’s built-in `mise bootstrap` command. |
 | `mise run ssh:setup` | Create missing Ed25519 authentication and signing keys or recover missing public keys. Preserve complete pairs. |
-| `mise run java:import-keystore` | Import trusted certificates from `$XDG_DATA_HOME/cert` into the active JDK’s `cacerts`. Requires `JAVA_HOME` and `keytool`. |
+| `mise run cert:bundle` | Build `ca-bundle.pem` from local CA certificates. Requires `openssl`. |
+| `mise run cert:import-keystore` | Import local CA certificates into the active JDK’s `cacerts`. Requires `JAVA_HOME` and `keytool`. The old name `java:import-keystore` remains an alias. |
 
-Run the Java task once per JDK. It accepts `.crt`, `.cer`, `.pem` and `.der` files and skips existing aliases.
+Both tasks read `.crt`, `.cer`, `.pem` and `.der` files from `ca-certificates/certs/` under `$XDG_DATA_HOME` (default: `~/.local/share`). The bundle is written to `ca-certificates/ca-bundle.pem` under the same data directory. Rerun `cert:bundle` after adding or removing certificates. Run the keystore import once per JDK; it skips existing aliases.
