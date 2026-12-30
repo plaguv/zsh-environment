@@ -14,5 +14,5 @@ export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 
 # Keep user-installed executables discoverable
 typeset -U path
-path=("$XDG_BIN_HOME" $path)
+path=("$XDG_BIN_HOME" "$XDG_BIN_HOME/scripts" "$XDG_BIN_HOME/wrappers" "${path[@]}")
 export PATH
